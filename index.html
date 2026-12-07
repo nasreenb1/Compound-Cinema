@@ -39,7 +39,7 @@ header{display:flex;align-items:center;gap:1.4vw;height:5vh}header .keys{flex:1;
 .teams{grid-template-columns:repeat(var(--n,6),1fr)}.tm u{top:.4vh}
 .card{position:relative;overflow:hidden}.tmr{position:absolute;left:0;right:0;bottom:0;height:.8vh;background:#88272022}.tmr i{display:block;height:100%;width:100%;background:var(--r)}
 
-.intro{margin:auto;text-align:center;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}.intro h1{font:700 clamp(60px,15vh,190px)/1 var(--serif);letter-spacing:.04em}
+.intro{margin:auto;text-align:center;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}.intro h1{font:700 clamp(44px,11vh,150px)/1.05 var(--serif);letter-spacing:.03em}
 .nt{display:flex;align-items:center;gap:1.4vw}.nt button{width:3.4vh;height:3.4vh;min-width:34px;min-height:34px;border-radius:50%;border:1px solid #f3c6b066;background:#ffffff14;color:var(--c);font:600 20px var(--sans);cursor:pointer}.nt b{font:700 clamp(28px,5vh,56px) var(--serif)}
 #qrb{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:8}#qrb div{background:var(--c);padding:22px;border-radius:18px}
 .pt{font:700 34px var(--serif);color:var(--p)}.sub{font-size:13px;letter-spacing:.05em;opacity:.8}
@@ -60,20 +60,30 @@ Q('The movie is full of action. It is an ___ movie.',['packed-action','action-pa
 /* MAIN GAME: every question = BUZZ (top 3 get a turn, answer out loud) except SIGN (write on paper, show on 3-2-1) and the FINALE wager (choose on phone). */
 const M=(act,p,o,a)=>OP(p,o,a,20,{act}),SAY=(act,w,cl)=>({k:'buzz',f:'say',act,p:'Say the word out loud!',w,cl,pts:30}),ACT=(act,p)=>({k:'buzz',f:'act',act,p,pts:20}),TALK=(act,p,o,fr,ex,bn)=>({k:'buzz',f:'talk',act,p,o,fr,ex,bn,pts:20}),SIGN=(act,p,w)=>({k:'sign',act,p,w,pts:10});
 const CH=['Miles Morales','Lynn (Bad Genius)','M (Grandma Dies)'],MV=['Spider-Man: Into the Spider-Verse','Bad Genius','How to Make Millions Before Grandma Dies'];
-const G=[M('ACT 1 · CASTING','She has curly hair. She is a ___ girl.',['curly-hair','curly-haired','curly-hairs'],1),M('ACT 1 · CASTING','What does “short-tempered” mean?',['Gets angry easily','Has a short body','Speaks very little'],0),M('ACT 1 · CASTING','Which pattern is “heart-warming”?',['Adjective + Noun + -ed','Noun + V-ing','Noun + V3'],1),
-SIGN('ACT 1 · CASTING','Write on paper: a person with a kind heart is kind-______','kind-hearted'),
-SAY('ACT 2 · ACTION!','narrow-minded',['It describes a person.','Pattern: Adjective + Noun + -ed','It is the opposite of open-minded.']),
-ACT('ACT 2 · ACTION!','The fastest team acts out “short-tempered” with NO words. Everyone else can see the word!'),
-TALK('ACT 2 · ACTION!','Which character is the most open-minded? Give a reason.',CH,'I think ______ is the most open-minded because he/she ______.','I think Miles is the most open-minded because he accepts help from other Spider-People.','cool-headed · kind-hearted · quick-witted'),
-M('ACT 2 · ACTION!','Which word describes a movie?',['long-haired','action-packed','kind-hearted'],1),
-SAY('ACT 2 · ACTION!','action-packed',['It describes a movie.','Pattern: Noun + V3','Spider-Man is this kind of movie.']),
-ACT('ACT 2 · ACTION!','The fastest team performs a “hair-raising” scream scene for 3 seconds!'),
-M('ACT 3 · THE CUT','Which is correct?',['a genetically-engineered spider','a genetically engineered spider','a genetic-engineered spider'],1),M('ACT 3 · THE CUT','“Narrow-minded” is the opposite of…',['short-tempered','open-minded','quick-witted'],1),M('ACT 3 · THE CUT','Which pattern is “man-made”?',['Noun + V-ing','Noun + V3','Adjective + Noun + -ed'],1),
-SIGN('ACT 3 · THE CUT','Write on paper: fix the mistake “She is a long-hair girl.” Write the correct adjective.','long-haired'),
-TALK('ACT 3 · THE CUT','Which movie is the most heart-warming? Give a reason.',MV,'I think ______ is the most heart-warming movie because ______.','I think How to Make Millions Before Grandma Dies is the most heart-warming movie because it is about family.','feel-good · kind-hearted · heart-breaking'),
-TALK('ACT 3 · THE CUT','Which character is the most quick-witted? Give a reason.',CH,'I think ______ is the most quick-witted because he/she ______.','I think Lynn is the most quick-witted because she plans everything very fast.','cool-headed · self-assured · hair-raising'),
-TALK('ACT 3 · THE CUT','Describe a person in this room. Do not say the name!',['Appearance: hair, eyes','Character: kind, calm…'],'This person is ______ and ______.','This person is long-haired and brown-eyed.','curly-haired · blue-eyed · kind-hearted'),
-SAY('ACT 3 · THE CUT','cool-headed',['It describes a person’s character.','Pattern: Adjective + Noun + -ed','Calm even in difficult situations.']),
+const G=[
+M('ACT 1 · APPEARANCE','She has curly hair. She is a ___ girl.',['curly-hair','curly-haired','curly-hairs'],1),
+M('ACT 1 · APPEARANCE','He has blue eyes. He is a ___ boy.',['blue-eyes','blue-eye','blue-eyed'],2),
+SIGN('ACT 1 · APPEARANCE','Write on paper: a boy with brown eyes is a ______ boy.','brown-eyed'),
+TALK('ACT 1 · APPEARANCE','Describe a person in this room. Do not say the name!',['Hair: long, short, curly','Eyes: blue, brown'],'This person is ______ and ______.','This person is long-haired and brown-eyed.','curly-haired · blue-eyed · short-haired'),
+M('ACT 2 · POSITIVE CHARACTER','She is friendly and caring. She is ___.',['warm-hearted','hot-headed','big-headed'],0),
+SAY('ACT 2 · POSITIVE CHARACTER','cool-headed',['It describes a person’s character.','Pattern: Adjective + Noun + -ed','Calm even in difficult situations.']),
+SIGN('ACT 2 · POSITIVE CHARACTER','Write on paper: a person who accepts new ideas is open-______','open-minded'),
+TALK('ACT 2 · POSITIVE CHARACTER','Which character is the most open-minded? Give a reason.',CH,'I think ______ is the most open-minded because he/she ______.','I think Miles is the most open-minded because he accepts help from other Spider-People.','cool-headed · kind-hearted · quick-witted'),
+TALK('ACT 2 · POSITIVE CHARACTER','Which character is the most quick-witted? Give a reason.',CH,'I think ______ is the most quick-witted because he/she ______.','I think Lynn is the most quick-witted because she plans everything very fast.','cool-headed · self-assured · hair-raising'),
+ACT('ACT 2 · POSITIVE CHARACTER','The fastest team acts out “cool-headed” (calm in a difficult situation) with NO words!'),
+M('ACT 3 · NEGATIVE CHARACTER','What does “short-tempered” mean?',['Gets angry easily','Has a short body','Speaks very little'],0),
+M('ACT 3 · NEGATIVE CHARACTER','He thinks he is better than everyone. He is ___.',['big-headed','kind-hearted','cool-headed'],0),
+SAY('ACT 3 · NEGATIVE CHARACTER','narrow-minded',['It describes a person.','Pattern: Adjective + Noun + -ed','It is the opposite of open-minded.']),
+M('ACT 3 · NEGATIVE CHARACTER','“Narrow-minded” is the opposite of…',['short-tempered','open-minded','quick-witted'],1),
+SIGN('ACT 3 · NEGATIVE CHARACTER','Write on paper: fix the mistake “He is a bad-temper man.”','bad-tempered'),
+ACT('ACT 3 · NEGATIVE CHARACTER','The fastest team acts out “short-tempered” with NO words. Everyone else can see the word!'),
+TALK('ACT 3 · NEGATIVE CHARACTER','Which is worse: being short-tempered or narrow-minded? Give a reason.',['short-tempered','narrow-minded'],'I think being ______ is worse because ______.','I think being short-tempered is worse because it can hurt other people.','hot-headed · bad-tempered · cold-hearted'),
+M('ACT 4 · MOVIES','Which pattern is “heart-warming”?',['Adjective + Noun + -ed','Noun + V-ing','Noun + V3'],1),
+M('ACT 4 · MOVIES','Which word describes a movie?',['long-haired','action-packed','kind-hearted'],1),
+SAY('ACT 4 · MOVIES','action-packed',['It describes a movie.','Pattern: Noun + V3','Spider-Man is this kind of movie.']),
+ACT('ACT 4 · MOVIES','The fastest team performs a “hair-raising” scream scene for 3 seconds!'),
+M('ACT 4 · MOVIES','Which is correct?',['a genetically-engineered spider','a genetically engineered spider','a genetic-engineered spider'],1),
+TALK('ACT 4 · MOVIES','Which movie is the most heart-warming? Give a reason.',MV,'I think ______ is the most heart-warming movie because ______.','I think How to Make Millions Before Grandma Dies is the most heart-warming movie because it is about family.','feel-good · kind-hearted · heart-breaking'),
 {k:'fin',act:'FINALE · BOX OFFICE',p:'Which sentence is correct?',o:['She is a long-haired girl.','She is a girl long-haired.','She is a long-hair girl.'],a:0}];
 const PL=q=>{if(q.k==='sign')return'WRITE ON PAPER · SHOW ON 3-2-1 · +'+q.pts+' PER CORRECT TEAM';if(q.k==='fin')return'BET YOUR POINTS · RIGHT WIN IT · WRONG LOSE IT';return`BUZZ! 1ST ${q.pts} · 2ND ${Math.round(q.pts*.8)} · 3RD ${Math.round(q.pts*.6)} PTS`+(q.f==='talk'?' · +5 BONUS':'')};
 /* ---------- sound design ---------- */
