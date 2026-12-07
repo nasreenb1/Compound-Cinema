@@ -1,0 +1,192 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Compound Cinema</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+Thai:wght@400;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--r:#882720;--c:#F6F3EA;--p:#F3C6B0;--serif:'Playfair Display',Georgia,serif;--sans:Inter,'Noto Sans Thai',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:radial-gradient(120% 90% at 50% 0,#7b2a22 0,#3a1411 55%,#1a0807 100%) fixed;color:var(--c);font:16px var(--sans);overflow:hidden}
+body.off:after{content:'CONNECTION LOST · REFRESH IF IT STAYS';position:fixed;bottom:1.2vh;left:50%;transform:translateX(-50%);background:#e8806a;color:#1a0807;padding:6px 16px;border-radius:99px;font-size:11px;letter-spacing:.2em;z-index:5}
+#app{height:100%;display:flex;flex-direction:column;padding:max(env(safe-area-inset-top),2vh) 3vw max(env(safe-area-inset-bottom),2vh)}
+.cap{font-size:clamp(11px,1.05vw,15px);letter-spacing:.32em;text-transform:uppercase;color:var(--p)}
+kbd{font:inherit;font-size:.8em;border:1px solid #f3c6b066;border-radius:6px;padding:1px 7px;margin:0 3px;letter-spacing:0}
+header{display:flex;align-items:center;gap:1.4vw;height:5vh}header .keys{flex:1;text-align:center;opacity:.85;font-size:clamp(10px,.85vw,13px);letter-spacing:.22em}
+.ring{width:2.6vw;height:2.6vw;min-width:26px;min-height:26px;border:2px solid var(--c);border-radius:50%;display:grid;place-items:center}.ring:after{content:"";width:34%;height:34%;background:var(--c);border-radius:50%}
+#net{width:10px;height:10px;border-radius:50%;background:#888}#net.ok{background:#8fd19e}#net.bad{background:#e8806a}
+.card{background:linear-gradient(#fbf9f2,#eae4d3);color:var(--r);border-radius:1.2vw;padding:2.4vh 3vw;margin:1.4vh 0;text-align:center;box-shadow:0 1.5vh 4vh #0006,inset 0 0 0 .4vh #fff8;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.card .cap{color:#a45a50}.card h2{font:700 clamp(28px,5.4vh,64px)/1.2 var(--serif);margin-top:1vh}
+.opts{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,24vh);align-content:center;grid-template-columns:repeat(3,1fr);gap:1.6vw;margin-bottom:1.2vh}
+.o{display:flex;align-items:center;gap:1.2vw;padding:0 2vw;border-radius:1vw;background:#ffffff14;border:1px solid #f3c6b033;font:600 clamp(18px,3.4vh,40px) var(--serif);transition:.35s}.o i{font-style:normal;opacity:.6}
+.o.ok{background:linear-gradient(#fbf9f2,#eae4d3);color:var(--r);box-shadow:0 0 0 3px #8fd19e}.o.no{opacity:.28}
+.big{flex:1;display:grid;place-items:center;text-align:center;font:700 clamp(30px,7vh,84px)/1.2 var(--serif);padding:0 4vw}
+.cl{font:600 clamp(20px,4vh,46px) var(--serif);margin:1vh 0;color:var(--c)}.cl i{font-style:normal;opacity:.5;margin-right:1vw}
+.teams{display:grid;grid-template-columns:repeat(6,1fr);gap:1vw}
+.tm{background:linear-gradient(#1c0b09,#0f0605);border:1px solid #f3c6b026;border-radius:1vw;padding:1.2vh .5vw;text-align:center;user-select:none;transition:.3s;position:relative}
+.tm b{display:block;font:700 clamp(26px,5.4vh,60px)/1.1 var(--serif)}.tm small{font-size:clamp(10px,.9vw,13px);color:#f3c6b0aa;letter-spacing:.15em}.tm.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 0 4vh #f6f3ea55;transform:translateY(-4px)}
+.tm u{position:absolute;right:.6vw;top:.4vh;text-decoration:none;font:600 clamp(12px,1.4vw,20px) var(--sans)}.tm u.g{color:#8fd19e}.tm u.b{color:#e8806a}
+.queue{height:5vh;display:flex;align-items:center;gap:1vw;margin:.8vh 0}.ch{border:1px solid #f3c6b055;border-radius:99px;padding:.6vh 1.2vw;font-size:clamp(11px,1vw,14px);letter-spacing:.2em}.ch.on{background:var(--c);color:var(--r);font-weight:600}
+.lob,.fin{margin:auto;text-align:center;display:flex;flex-direction:column;gap:3vh;align-items:center;width:100%}.lob h1,.fin h1{font:700 clamp(40px,8vh,92px) var(--serif)}
+.lrow{display:flex;gap:4vw;align-items:center;text-align:left}#qr{background:var(--c);padding:14px;border-radius:14px;min-width:200px;min-height:200px}#qr img{display:block}.code{font:700 clamp(60px,14vh,160px)/1 var(--serif);letter-spacing:.12em}.sm{font-size:12px;opacity:.6;max-width:30vw;word-break:break-all;margin-top:1vh}.lob .teams{width:100%}
+.rank{width:min(640px,90%);display:flex;flex-direction:column;gap:1.2vh}.rr{display:flex;align-items:center;gap:2vw;padding:1.4vh 2vw;border-radius:1vw;background:#ffffff14;font:600 clamp(18px,3vh,32px) var(--serif)}.rr:first-child{background:linear-gradient(#fbf9f2,#eae4d3);color:var(--r)}.rr i{font-style:normal;width:1.5em;opacity:.7}.rr b{flex:1;text-align:left;letter-spacing:.15em;font-weight:600}
+#xx{position:fixed;inset:0;display:grid;place-items:center;font:700 40vh var(--serif);color:#e8806a;text-shadow:0 0 6vh #000;pointer-events:none;animation:xo .9s ease forwards;z-index:9}@keyframes xo{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+.pl{margin:auto;width:100%;max-width:440px;display:flex;flex-direction:column;gap:2.4vh;align-items:center;text-align:center}
+.pl h1{font:700 32px var(--serif)}.pl .pq{font:700 26px/1.25 var(--serif)}
+.btn{width:100%;font:600 18px var(--sans);letter-spacing:.12em;padding:18px;border-radius:14px;border:1px solid #f3c6b055;background:#ffffff14;color:var(--c)}.btn.sel{background:var(--c);color:var(--r)}.btn:disabled{opacity:.45}
+.pk{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}.pk .btn{font:700 22px var(--serif)}
+.bz{width:min(70vw,300px);aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#fbf9f2,#e3dcc8);color:var(--r);font:700 46px var(--serif);box-shadow:0 14px 40px #000a,inset 0 0 0 8px #fff8}.bz:disabled{background:radial-gradient(circle at 35% 30%,#6a2a24,#3c1512);color:var(--p)}.bz.turn{animation:pu 1s ease infinite}@keyframes pu{50%{box-shadow:0 0 0 18px #f6f3ea33,0 14px 40px #000a,inset 0 0 0 8px #fff8}}
+.res{font:700 64px var(--serif)}.res.g{color:#8fd19e}.res.b{color:#e8806a}
+@media(max-aspect-ratio:1/1){.opts{grid-template-columns:1fr}.teams{grid-template-columns:repeat(3,1fr)}}
+
+.teams{grid-template-columns:repeat(var(--n,6),1fr)}.tm u{top:.4vh}
+.card{position:relative;overflow:hidden}.tmr{position:absolute;left:0;right:0;bottom:0;height:.8vh;background:#88272022}.tmr i{display:block;height:100%;width:100%;background:var(--r)}
+.card.dr h2{animation:dr .35s ease infinite alternate}@keyframes dr{to{transform:scale(1.03)}}.o.dr{animation:dr .3s ease infinite alternate}
+.intro{margin:auto;text-align:center;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}.intro h1{font:700 clamp(60px,15vh,190px)/1 var(--serif);letter-spacing:.04em}
+.nt{display:flex;align-items:center;gap:1.4vw}.nt button{width:3.4vh;height:3.4vh;min-width:34px;min-height:34px;border-radius:50%;border:1px solid #f3c6b066;background:#ffffff14;color:var(--c);font:600 20px var(--sans);cursor:pointer}.nt b{font:700 clamp(28px,5vh,56px) var(--serif)}
+#qrb{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:8}#qrb div{background:var(--c);padding:22px;border-radius:18px}
+.pt{font:700 34px var(--serif);color:var(--p)}.sub{font-size:13px;letter-spacing:.05em;opacity:.8}
+.ops{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:min-content;gap:1.2vw;overflow:auto;margin-bottom:1vh;align-content:start}.oc{background:#ffffff14;border:1px solid #f3c6b033;border-radius:1vw;padding:1.4vh 1.4vw}.oc p{font:600 clamp(15px,2.4vh,26px)/1.3 var(--serif);margin-top:.8vh}.oc.bst{background:linear-gradient(#fbf9f2,#eae4d3);color:var(--r)}.oc.bst .cap{color:#a45a50}
+.pl textarea{width:100%;border-radius:14px;border:0;padding:14px;font:16px var(--sans);background:var(--c);color:#2B1311;min-height:90px}
+</style></head><body><div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const NT='https://ntfy.sh/'; /* change if you run your own ntfy server */
+const NM=8,app=document.getElementById('app'),qs=new URLSearchParams(location.search);let net=null,snd=true,ac;
+/* QUICK TESTS = the 10 questions from the slides. In class press 1-9 and 0 to pop one up. */
+const Q=(p,o,a)=>({k:'mc',p,o,a,pts:10,tag:'QUICK TEST'});
+const QT=[Q('She has long hair. She is a ___ girl.',['long-hair','long-haired','longly-haired'],1),Q('He has brown eyes. He is a ___ boy.',['brown-eyes','brown-eye','brown-eyed'],2),Q('She is kind and caring. She is ___.',['kind-hearted','cold-hearted','big-headed'],0),Q('He gets angry easily. He is ___.',['open-minded','cool-headed','short-tempered'],2),Q('He is not open to new ideas. He is ___.',['narrow-minded','open-minded','quick-witted'],0),
+Q('The movie is full of action. It is an ___ movie.',['packed-action','action-packed','action-pack'],1),Q('The movie makes me feel happy and warm. It is a ___ movie.',['heart-warmed','warm-hearted','heart-warming'],2),Q('The story makes me feel very sad. It is a ___ story.',['heart-breaking','kind-hearted','long-haired'],0),Q('The machine was made by people. It is a ___ machine.',['made-man','man-making','man-made'],2),Q('The scene is frightening and exciting. It is a ___ scene.',['long-haired','hair-raising','hair-raised'],1)];
+/* THE MAIN GAME: 3 acts + finale. mc = everyone answers · buzz = guess the word from clues · cmd = Director's Order · twist = random event */
+const M=(act,p,o,a,m)=>({k:'mc',act,p,o,a,pts:20,m});
+const O=(act,p,o)=>({k:'op',act,p,o});const G=[M('ACT 1 · CASTING','She has curly hair. She is a ___ girl.',['curly-hair','curly-haired','curly-hairs'],1),M('ACT 1 · CASTING','What does “short-tempered” mean?',['Gets angry easily','Has a short body','Speaks very little'],0),M('ACT 1 · CASTING','Which pattern is “heart-warming”?',['Adjective + Noun + -ed','Noun + V-ing','Noun + V3'],1),
+{k:'buzz',act:'ACT 2 · ACTION!',p:'Guess the word',cl:['It describes a person.','Pattern: Adjective + Noun + -ed','It is the opposite of open-minded.'],w:'narrow-minded'},
+{k:'cmd',act:'ACT 2 · DIRECTOR’S ORDER',p:'Act out “short-tempered” with NO words. The other teams guess!'},{k:'twist',act:'PLOT TWIST'},
+O('ACT 2 · YOUR TURN TO TALK','Which character is the most open-minded? Give a reason.',['Miles Morales','Lynn (Bad Genius)','M (How to Make Millions…)']),M('ACT 2 · ACTION!','Which word describes a movie?',['long-haired','action-packed','kind-hearted'],1),
+{k:'buzz',act:'ACT 2 · ACTION!',p:'Guess the word',cl:['It describes a movie.','Pattern: Noun + V3','Spider-Man is this kind of movie.'],w:'action-packed'},
+{k:'cmd',act:'ACT 2 · DIRECTOR’S ORDER',p:'Perform a “hair-raising” scream scene for 3 seconds. All of the team!'},{k:'twist',act:'PLOT TWIST'},
+M('ACT 3 · THE CUT','Which is correct?',['a genetically-engineered spider','a genetically engineered spider','a genetic-engineered spider'],1),M('ACT 3 · THE CUT','“Narrow-minded” is the opposite of…',['short-tempered','open-minded','quick-witted'],1),M('ACT 3 · THE CUT','Which pattern is “man-made”?',['Noun + V-ing','Noun + V3','Adjective + Noun + -ed'],1),
+{k:'buzz',act:'ACT 3 · THE CUT',p:'Guess the word',cl:['It describes a person’s character.','Pattern: Adjective + Noun + -ed','Calm even in difficult situations.'],w:'cool-headed'},
+O('ACT 3 · THE CUT','Which movie is the most heart-warming? Give a reason.',['Spider-Man: Into the Spider-Verse','Bad Genius','How to Make Millions Before Grandma Dies']),O('ACT 3 · THE CUT','Which character is the most quick-witted? Give a reason.',['Miles Morales','Lynn (Bad Genius)','M (How to Make Millions…)']),{k:'cmd',act:'ACT 3 · DIRECTOR’S ORDER',p:'Say one sentence about your favourite movie using “heart-warming”. Every member adds one word!'},{k:'twist',act:'PLOT TWIST'},
+{k:'fin',act:'FINALE · BOX OFFICE',p:'Which sentence is correct?',o:['She is a long-haired girl.','She is a girl long-haired.','She is a long-hair girl.'],a:0}];
+const setNet=v=>{net=v;document.body.classList.toggle('off',v===false);const e=document.getElementById('net');if(e)e.className=v?'ok':v===false?'bad':''};
+const send=async(tp,o)=>{try{await fetch(NT+tp,{method:'POST',body:JSON.stringify(o)});setNet(true)}catch(e){setNet(false)}};
+const listen=(tp,fn,since)=>{const es=new EventSource(NT+tp+'/sse'+(since?'?since='+since:''));es.onopen=()=>setNet(true);es.onerror=()=>setNet(false);es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='message')fn(JSON.parse(m.message))}catch(_){}};return es};
+const topics=c=>({up:'cc-'+c+'-u',dn:'cc-'+c+'-d'});
+const tone=(f,d,t='sine',v=.15,at=0)=>{if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}};
+const sfx={pop:()=>{tone(520,.15,'triangle',.14);tone(780,.25,'triangle',.12,.1)},buzz:()=>tone(190,.35,'square',.09),ding:()=>{tone(880,.5,'sine',.18);tone(1320,.6,'sine',.12,.12)},bad:()=>tone(90,.6,'sawtooth',.14),tick:()=>tone(900,.06,'square',.06),
+twist:()=>[330,440,660,990].forEach((f,i)=>tone(f,.25,'triangle',.12,i*.09)),win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.6,'sine',.15,i*.14)),fan:()=>[392,523,659].forEach((f,i)=>tone(f,.5,'triangle',.13,i*.18)),drum:()=>{for(let i=0;i<14;i++)tone(110+i*6,.1,'triangle',.12,i*.13)}};
+const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const L='ABC',$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+if(qs.has('g'))player();else host();
+
+function host(){
+ const sv=ls.get('cc'),fresh=!sv||Date.now()-sv.t>8*36e5,code=fresh?String(1000+Math.floor(Math.random()*9000)):sv.code,T=topics(code),mem=Array.from({length:NM},()=>new Set());
+ let S=fresh?{ph:'lobby',nt:6,sc:Array(NM).fill(0),pw:Array(NM).fill(1),st:Array(NM).fill(0),gi:-1,id:0,dbl:1,act:''}:{...sv.S,ph:'standby'},cur=null,ao=0,tm=null,dl=0,dd=new Set(),wg={},ans={},prr=null,fin=0,qrOn=false,tk=-1,up=false;
+ S.order=[];S.turn=-1;S.n=1;
+ const lab=q=>q.tag?q.tag+' '+(QT.indexOf(q)+1):q.act;
+ const ranks=sc=>{const o=[...Array(S.nt).keys()].sort((a,b)=>sc[b]-sc[a]),r=[];o.forEach((t,k)=>r[t]=k);return r};
+ const pub=()=>{const q=cur;S.it=S.ph==='intro'?{k:'intro',act:S.act}:q?(q.k==='fin'&&S.ph==='wager'?{k:'fin',act:q.act,w:1}:{k:q.k,p:q.p,o:q.o,act:lab(q),cl:q.cl?q.cl.slice(0,S.n):null,t:S.t,msg:S.msg}):null;
+  S.tl=S.ph==='q'&&dl?Math.max(0,Math.round((dl-Date.now())/1000)):0;ls.set('cc',{code,S:{nt:S.nt,sc:S.sc,pw:S.pw,st:S.st,gi:S.gi,id:S.id,dbl:S.dbl,act:S.act},t:Date.now()});draw();clearTimeout(tm);tm=setTimeout(()=>send(T.dn,S),300)};
+ listen(T.up,m=>{const t=m.team;if(!(t>=0&&t<S.nt))return;if(m.t==='join'){mem[t].add(m.id);if(S.ph==='lobby')draw()}else if(m.t==='buzz')buzz(t);else if(m.t==='ans')answer(t,m.i);else if(m.t==='op')opAns(t,m.i,m.r);
+  else if(m.t==='pw'){if(S.ph==='q'&&cur&&cur.k==='mc'&&S.pw[t]&&!ans[t]){dd.add(t);S.pw[t]=0;pub()}}else if(m.t==='wg'&&S.ph==='wager'){wg[t]=Math.min(+m.v||0,Math.max(20,S.sc[t]));draw()}});
+ const answer=(t,i)=>{if(S.ph!=='q'||!cur||!(cur.k==='mc'||cur.k==='fin')||ans[t]||!(i>=0&&i<3)||Date.now()>dl+1500)return;ans[t]={i,o:++ao};draw()};
+ const opAns=(t,i,r)=>{if(S.ph!=='q'||!cur||cur.k!=='op'||ans[t]||!(i>=0&&i<3)||Date.now()>dl+1500)return;ans[t]={i,r:String(r||'').slice(0,140).trim(),o:++ao};draw()};
+ if(location.hash==='#dev')window.__go=i=>{S.ph='standby';S.md='game';S.gi=i;begin(G[i])};
+ if(location.hash==='#dev')window.__op=(t,i,r)=>{dl=Date.now()+1e5;opAns(t,i,r)};
+ const buzz=t=>{if(S.ph!=='q'||!cur||cur.k!=='buzz'||S.order.includes(t))return;S.order.push(t);if(S.turn<0){S.turn=0;sfx.buzz()}pub()};
+ const twist=()=>{const o=[...Array(S.nt).keys()].sort((a,b)=>S.sc[b]-S.sc[a]),hi=o[0],lo=o[S.nt-1],k=Math.random()*5|0;
+  if(k===0){S.dbl=2;return'DOUBLE FEATURE · the next question counts double'}if(k===1){S.sc[hi]=Math.max(0,S.sc[hi]-15);return`PLOT TWIST · TEAM ${hi+1} loses 15 points`}
+  if(k===2){S.sc[lo]+=20;return`SUPPORTING ROLE · TEAM ${lo+1} gains 20 points`}if(k===3){[S.sc[hi],S.sc[lo]]=[S.sc[lo],S.sc[hi]];return`SCRIPT SWAP · TEAM ${hi+1} and TEAM ${lo+1} swap scores`}
+  for(let t=0;t<S.nt;t++)S.sc[t]+=5;return'BONUS TAKE · every team gets +5'};
+ const begin=it=>{cur=it;S.id++;ans={};dd=new Set();wg={};S.order=[];S.turn=-1;S.n=1;ao=0;S.res=null;S.msg=null;S.t=null;prr=null;up=false;tk=-1;dl=0;S.best=-1;
+  if(it.k==='twist'){S.msg=twist();S.ph='rev';sfx.twist()}else if(it.k==='cmd'){S.t=Math.random()*S.nt|0;S.ph='q'}else if(it.k==='fin')S.ph='wager';
+  else{S.ph='q';if(it.k==='mc'||it.k==='op')dl=Date.now()+(it.k==='op'?6e4:2e4)}pub()};
+ const show=it=>{if(S.md==='game'&&it.act&&it.act.split(' · ')[0]!==S.ap&&it.k!=='twist'){S.act=it.act;S.ap=it.act.split(' · ')[0];S.ph='intro';cur=null;S.id++;sfx.fan();pub();setTimeout(()=>{if(S.ph==='intro')begin(it)},2300)}else begin(it)};
+ const popQT=n=>{if(!QT[n]||S.ph==='lobby'||S.ph==='intro')return;S.md='qt';sfx.pop();begin(QT[n])};
+ const startGame=()=>{S.md='game';S.gi=0;S.act='';S.ap='';show(G[0])};
+ const parade=()=>{fin=0;const iv=setInterval(()=>{fin++;sfx.drum();if(fin>S.nt){clearInterval(iv);sfx.win();S.done=1;pub()}else draw()},2600)};
+ const next=()=>{if(S.md==='qt'){S.ph='standby';cur=null;pub();return}S.gi++;if(S.gi>=G.length){S.ph='final';cur=null;S.done=0;pub();parade()}else{sfx.pop();show(G[S.gi])}};
+ const settle=()=>{const fn=cur.k==='fin',w=(cur.m||1)*S.dbl,g=Array(S.nt).fill(0),fire=[];prr=ranks(S.sc);
+  const ok=Object.entries(ans).filter(([t,a])=>a.i===cur.a).sort((a,b)=>a[1].o-b[1].o).map(x=>+x[0]);
+  for(let t=0;t<S.nt;t++){const good=ok.includes(t);
+   if(fn){const v=Math.min(wg[t]||0,Math.max(20,S.sc[t]));g[t]=good?v:-v}
+   else if(good){let x=cur.pts*w+([3,2,1][ok.indexOf(t)]||0);if(dd.has(t))x*=2;S.st[t]++;if(S.st[t]%3===0){x+=10;fire.push(t)}g[t]=x}
+   else{S.st[t]=0;if(dd.has(t))g[t]=-10}
+   S.sc[t]=Math.max(0,S.sc[t]+g[t])}
+  S.dbl=1;S.res={g,c:cur.a,dd:[...dd],fire};S.ph='rev';g.some(v=>v>0)?sfx.ding():sfx.bad();if(fire.length)setTimeout(sfx.twist,500);pub()};
+ const wc=r=>r.split(/\s+/).filter(Boolean).length;
+ const settleOp=()=>{const g=Array(S.nt).fill(0),cc=[];prr=ranks(S.sc);for(let t=0;t<S.nt;t++){const a=ans[t];if(!a)continue;g[t]=wc(a.r)>=3?10:5;if(/[a-z]+-[a-z]+/i.test(a.r)){g[t]+=5;cc.push(t)}S.sc[t]+=g[t]}
+  S.res={g,cc,best:-1,ops:Object.keys(ans).map(t=>({t:+t,i:ans[t].i,r:ans[t].r}))};S.ph='rev';sfx.ding();pub()};
+ const reveal=()=>{S.ph='drum';pub();sfx.drum();setTimeout(settle,1900)};
+ const win=(t,pts,msg)=>{const g=Array(S.nt).fill(0);prr=ranks(S.sc);if(t>=0){g[t]=pts*S.dbl;S.sc[t]+=g[t];S.dbl=1;sfx.ding()}else sfx.bad();S.res={g};S.msg=msg;S.ph='rev';pub()};
+ const enter=()=>{const p=S.ph;if(p==='lobby'){S.ph='standby';pub();return}if(p==='rev')return next();if(p==='wager'){S.ph='q';dl=Date.now()+30000;pub();return}if(p!=='q'||!cur)return;
+  if(cur.k==='mc'||cur.k==='fin')reveal();else if(cur.k==='op')settleOp();else if(cur.k==='buzz'){const t=S.order[S.turn];if(t!=null)win(t,(4-S.n)*10,'ANSWER · '+cur.w)}else if(cur.k==='cmd')win(S.t,20,`TEAM ${S.t+1} nailed it · +20`)};
+ const wrong=()=>{if(S.ph!=='q'||!cur)return;if(cur.k==='buzz'){const e=document.createElement('div');e.id='xx';e.textContent='✕';document.body.appendChild(e);setTimeout(()=>e.remove(),950);sfx.bad();S.turn++;if(S.turn>=S.order.length){S.res={g:Array(S.nt).fill(0)};S.msg='ANSWER · '+cur.w;S.ph='rev';S.turn=-1}pub()}else if(cur.k==='cmd')win(-1,0,'No points this time')};
+ const on=i=>S.ph==='q'&&cur&&((cur.k==='buzz'&&S.order[S.turn]===i)||(cur.k==='cmd'&&S.t===i));
+ const teams=()=>{const rk=ranks(S.sc),mx=Math.max(...S.sc.slice(0,S.nt));return[...Array(S.nt).keys()].map(i=>{const g=S.res&&S.res.g?S.res.g[i]:0,a=S.ph==='rev'&&prr?prr[i]-rk[i]:0;
+  return`<div class="tm ${on(i)?'on':''}"><span class="cap">${S.sc[i]>0&&S.sc[i]===mx&&S.ph!=='lobby'?'👑 ':''}TEAM ${i+1}${S.st[i]>=2?' 🔥':''}</span><b>${S.sc[i]}</b><small>${mem[i].size?mem[i].size+' JOINED':'NO PLAYERS'}${S.pw[i]&&S.ph!=='lobby'?' · ⚡':''}</small>${g?`<u class="${g>0?'g':'b'}">${g>0?'+':''}${g}</u>`:''}${a?`<u class="${a>0?'g':'b'}" style="top:auto;bottom:.4vh">${a>0?'▲':'▼'}${Math.abs(a)}</u>`:''}</div>`}).join('')};
+ const joinUrl=()=>location.href.split('#')[0].split('?')[0]+'?g='+code;
+ const top=(mid,right)=>`<header><div class="ring"></div><span class="cap">COMPOUND CINEMA</span><span class="cap keys">${mid}</span><span class="cap">${right}</span><i id="net" class="${net?'ok':net===false?'bad':''}"></i></header>`;
+ const T6=()=>`<div class="teams" style="--n:${S.nt}">${teams()}</div>`;
+ function draw(){
+  const p=S.ph;
+  if(p==='lobby'){app.innerHTML=top('<kbd>+</kbd><kbd>−</kbd>teams <kbd>Enter</kbd>start','')+`<div class="lob"><h1>Scan to join your crew</h1><div id="qr"></div><p class="sm" style="max-width:none">${joinUrl()}</p><div class="nt"><span class="cap">TEAMS</span><button data-nt="-1">−</button><b>${S.nt}</b><button data-nt="1">+</button></div>${T6()}<p class="cap">PRESS <kbd>Enter</kbd> WHEN EVERYONE HAS JOINED</p></div>`;if(window.QRCode)new QRCode($('qr'),{text:joinUrl(),width:220,height:220,colorDark:'#882720',colorLight:'#F6F3EA'});return}
+  if(p==='intro'){const [a,b]=S.act.split(' · ');app.innerHTML=top('','')+`<div class="intro"><p class="cap">${a}</p><h1>${b||''}</h1></div>`;return}
+  if(p==='final'){const rk=S.sc.slice(0,S.nt).map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]),shown=k=>k>=S.nt-fin,done=fin>S.nt,tie=rk.length>1&&rk[0][0]===rk[1][0];
+   app.innerHTML=top('','THE RESULTS')+`<div class="fin"><p class="cap">COMPOUND CINEMA · BOX OFFICE</p><h1>${done?(tie?'IT’S A TIE':'TEAM '+(rk[0][1]+1)+' WINS'):fin?'AND IN POSITION '+(S.nt-fin+1)+'…':'DRUMROLL…'}</h1><div class="rank">${rk.map((x,k)=>shown(k)?`<div class="rr"><i>${k+1}</i><b>TEAM ${x[1]+1}</b><span>${x[0]}</span></div>`:`<div class="rr" style="opacity:.15"><i>${k+1}</i><b>· · ·</b></div>`).join('')}</div></div>`;return}
+  if(p==='standby'){app.innerHTML=top(`<kbd>1</kbd>–<kbd>0</kbd>quick test pop-up <kbd>G</kbd>start game <kbd>M</kbd>sound <kbd>F</kbd>fullscreen`,'CLASS IN SESSION')+`<div class="big">Lights, camera… learn!<br><span class="cap" style="font-size:clamp(12px,1.4vw,20px)">PRESS 1–9 OR 0 TO POP UP A QUICK TEST QUESTION</span></div>${T6()}`;return}
+  const q=cur,rev=p==='rev',dr=p==='drum',nA=Object.keys(ans).length;let mid='';
+  const dbl=S.dbl>1&&!rev?'<span class="cap" style="color:#a45a50"> · DOUBLE POINTS</span>':'';
+  if(q.k==='op'&&rev)mid=`<div class="ops">${S.res.ops.map(o=>`<div class="oc ${S.res.best===o.t?'bst':''}"><span class="cap">TEAM ${o.t+1} · ${esc(q.o[o.i])}${S.res.cc.includes(o.t)?' · COMPOUND ADJ +5':''}${S.res.best===o.t?' · ★ BEST +10':''}</span><p>${esc(o.r)}</p></div>`).join('')}</div>${S.res.best<0?'<p class="cap" style="text-align:center;margin-bottom:1vh">PRESS A TEAM NUMBER TO GIVE ★ BEST ANSWER +10</p>':''}`;else if(q.k==='mc'||q.k==='op'||(q.k==='fin'&&p!=='wager'))mid=`<div class="opts">${q.o.map((t,i)=>`<div class="o ${dr?'dr':''} ${rev?i===q.a?'ok':'no':''}"><i>${L[i]}</i>${t}</div>`).join('')}</div>`;
+  else if(q.k==='fin')mid=`<div class="big">Place your wager on your phone.<br><span class="cap" style="font-size:clamp(12px,1.4vw,20px)">RIGHT = WIN IT · WRONG = LOSE IT · ${Object.keys(wg).length} / ${S.nt} WAGERS IN</span></div>`;
+  else if(q.k==='buzz')mid=`<div class="big" style="flex-direction:column;display:flex;justify-content:center;align-items:flex-start">${q.cl.slice(0,S.n).map((c,i)=>`<p class="cl"><i>${i+1}</i>${c}</p>`).join('')}${rev?`<p class="cl" style="color:#8fd19e">${S.msg}</p>`:''}</div><div class="queue"><span class="cap">BUZZ ORDER</span>${S.order.map((t,k)=>`<span class="ch ${k===S.turn?'on':''}">${k+1} · TEAM ${t+1}</span>`).join('')}</div>`;
+  else if(q.k==='cmd')mid=`<div class="big">${rev?S.msg:'TEAM '+(S.t+1)+', you’re on!'}</div>`;
+  else mid=`<div class="big">${S.msg}</div>`;
+  const body=q.k==='twist'?`<p class="cap" style="color:#a45a50">PLOT TWIST</p><h2>🎬</h2>`:`<p class="cap">${lab(q)}${dbl}</p><h2>${q.p.replace('___','<span style="border-bottom:.5vh solid #882720;padding:0 2vw">&nbsp;&nbsp;&nbsp;</span>')}</h2>${dl&&p==='q'?'<div class="tmr"><i id="tb"></i></div>':''}`;
+  const hint=S.md==='qt'?`<kbd>Enter</kbd>${rev?'back to slides':'reveal'} <kbd>Esc</kbd>back to slides`:`<kbd>Enter</kbd>${rev?'next':p==='wager'?'show question':q.k==='buzz'||q.k==='cmd'?'correct':'reveal'} <kbd>X</kbd>wrong <kbd>C</kbd>next clue`;
+  app.innerHTML=top(hint,S.md==='qt'?'QUICK TEST':`SCENE ${S.gi+1} / ${G.length}`)+`<div class="card ${dr?'dr':''}">${body}</div>${mid}${(q.k==='mc'||q.k==='fin'||q.k==='op')&&p==='q'?`<p class="cap" style="text-align:center;margin-bottom:1vh">${nA} / ${S.nt} ANSWERED${up?' · TIME’S UP':''}</p>`:dr?'<p class="cap" style="text-align:center;margin-bottom:1vh">AND THE ANSWER IS…</p>':''}${T6()}`}
+ setInterval(()=>{const b=$('tb');if(!b||S.ph!=='q'||!dl)return;const tl=dl-Date.now(),tot=cur.k==='fin'?3e4:cur.k==='op'?6e4:2e4;b.style.width=Math.max(0,tl/tot*100)+'%';const s=Math.ceil(tl/1000);if(s<=5&&s>0&&s!==tk){tk=s;sfx.tick()}if(tl<=0&&!up){up=true;sfx.bad();draw()}},150);
+ const keys='qwertyui';
+ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.metaKey||e.ctrlKey||e.altKey||S.ph==='intro'||S.ph==='drum')return;
+  if(k==='f')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();else if(k==='m')snd=!snd;
+  else if(k==='z'){if(confirm('Reset the whole game?')){ls.del('cc');location.reload()}}
+  else if(k==='j'&&S.ph==='lobby'){qrOn=!qrOn;const o=$('qrb');if(o)o.remove();if(qrOn){const d=document.createElement('div');d.id='qrb';d.innerHTML='<div id="qrc"></div>';document.body.appendChild(d);if(window.QRCode)new QRCode($('qrc'),{text:joinUrl(),width:320,height:320,colorDark:'#882720',colorLight:'#F6F3EA'})}}
+  else if(S.ph==='lobby'&&(k==='+'||k==='='||k==='-'||k==='_')){S.nt=Math.max(2,Math.min(NM,S.nt+(k==='+'||k==='='?1:-1)));pub()}
+  else if(k==='enter'||k===' '){e.preventDefault();if(S.ph==='lobby'&&$('qrb')){$('qrb').remove();qrOn=false}enter()}else if(k==='escape'&&S.md==='qt'&&!['lobby','final'].includes(S.ph)){S.ph='standby';cur=null;pub()}
+  else if(S.ph==='standby'&&k==='g')startGame();else if(S.ph==='standby'&&/^[0-9]$/.test(k))popQT(k==='0'?9:+k-1);
+  else if(S.ph==='rev'&&cur&&cur.k==='op'&&/^[1-9]$/.test(k)){const t=+k-1;if(t<S.nt&&ans[t]&&S.res.best<0){S.res.best=t;S.sc[t]+=10;S.res.g[t]+=10;sfx.win();pub()}}
+  else if(k==='x')wrong();else if(k==='n'&&S.ph==='rev')next();else if(k==='c'&&cur&&cur.k==='buzz'&&S.ph==='q'){S.n=Math.min(cur.cl.length,S.n+1);pub()}
+  else if(k.length===1&&keys.includes(k))cur&&cur.k==='buzz'?buzz(keys.indexOf(k)):0});
+ app.addEventListener('click',e=>{const b=e.target.closest('[data-nt]');if(b&&S.ph==='lobby'){S.nt=Math.max(2,Math.min(NM,S.nt+ +b.dataset.nt));pub()}});
+ draw();if(!fresh)pub();
+}
+
+function player(){
+ const g=qs.get('g')||'',T=topics(g),ord=['1st','2nd','3rd','4th','5th','6th','7th','8th'],id=ls.get('ccid')||Math.random().toString(36).slice(2,9);ls.set('ccid',id);
+ let team=ls.get('cct'+g),opi=-1,rv='',my=-1,mid=-1,wv=-1,ddOn=false,end=0,st={ph:'lobby',nt:6,sc:[],order:[],turn:-1,pw:[]};if(team==null)team=-1;else send(T.up,{t:'join',team,id});
+ listen(T.dn,s=>{if(s.id!==mid){mid=s.id;my=-1;wv=-1;ddOn=false;opi=-1;rv=''}if(s.tl)end=Date.now()+s.tl*1000;st=s;if(team>=s.nt)team=-1;draw()},'latest');
+ if(location.hash==='#dev')window.__st=s=>{st=s;draw()};
+ setInterval(()=>{const e=$('pt');if(e)e.textContent='⏱ '+Math.max(0,Math.ceil((end-Date.now())/1000))},400);
+ const draw=()=>{
+  if(team<0){app.innerHTML=`<div class="pl"><p class="cap">COMPOUND CINEMA</p><h1>Choose your crew</h1><div class="pk">${[...Array(st.nt||6)].map((_,i)=>`<button class="btn" data-p="${i}">TEAM ${i+1}</button>`).join('')}</div></div>`;return}
+  const head=`<header><div class="ring"></div><span class="cap">TEAM ${team+1} · ${st.sc[team]||0} PTS</span><span class="keys"></span><i id="net" class="${net?'ok':net===false?'bad':''}"></i></header>`,it=st.it,pl=h=>app.innerHTML=head+`<div class="pl">${h}</div>`;
+  if(st.ph==='final'){if(!st.done)return pl(`<p class="cap">THE RESULTS ARE COMING</p><h1>Watch the screen<br>ดูที่หน้าจอ</h1>`);const pos=st.sc.slice(0,st.nt).filter(v=>v>st.sc[team]).length;return pl(`<p class="cap">THE END</p><h1>${pos===0?'YOUR CREW WINS!':ord[pos]+' PLACE'}</h1>`)}
+  if(!it||['lobby','standby'].includes(st.ph))return pl(`<p class="cap">LIGHTS, CAMERA…</p><h1>Watch the screen<br>ดูที่หน้าจอ</h1>`);
+  if(st.ph==='drum')return pl(`<p class="cap">AND THE ANSWER IS…</p><h1>…</h1>`);
+  if(it.k==='intro')return pl(`<p class="cap">${it.act.split(' · ')[0]}</p><h1>${it.act.split(' · ')[1]||''}</h1>`);
+  const rev=st.ph==='rev',gain=st.res&&st.res.g?st.res.g[team]:0,p=(it.p||'').replace('___','_____');
+  if(it.k==='twist')return pl(`<p class="cap">PLOT TWIST</p><h1>${st.msg}</h1>`);
+  if(it.k==='cmd')return pl(`<p class="cap">DIRECTOR’S ORDER</p><p class="pq">${p}</p><h1>${rev?st.msg:it.t===team?'YOU’RE ON! ทีมเธอ!':'WATCH & GUESS'}</h1>`);
+  if(it.k==='buzz'){const r=st.order.indexOf(team),open=!rev&&r<0;return pl(`<p class="cap">GUESS THE WORD</p><p class="pq">${(it.cl||[]).join('<br>')}</p><button class="bz ${r>=0&&st.turn===r?'turn':''}" id="bz" ${open?'':'disabled'}>${r>=0?ord[r]:rev?'DONE':'BUZZ!'}</button><p class="cap">${r>=0&&st.turn===r?'YOUR TURN · ตอบเลย!':''}</p>`)}
+  if(it.k==='fin'&&it.w){const mx=Math.max(20,st.sc[team]||0),vs=[0,.25,.5,1].map(f=>Math.round(mx*f/5)*5);return pl(`<p class="cap">${it.act}</p><h1>Place your wager</h1><p class="sub">Right = you win it · Wrong = you lose it<br>ถูกได้เพิ่ม ผิดเสียเท่าที่วาง</p><div class="pk">${vs.map((v,i)=>`<button class="btn ${wv===v?'sel':''}" data-w="${v}" ${wv>=0?'disabled':''}>${v}</button>`).join('')}</div><p class="cap">${wv>=0?'WAGER LOCKED ✓':'CHOOSE ONE'}</p>`)}
+  if(rev){const f=st.res.fire&&st.res.fire.includes(team),d=st.res.dd&&st.res.dd.includes(team);return pl(`<p class="cap">${it.act}</p><p class="pq">${p}</p><div class="res ${gain>0?'g':'b'}">${gain>0?'+'+gain:gain<0?gain:'✕'}</div>${f?'<p class="cap">🔥 ON FIRE · STREAK BONUS +10</p>':''}${d?'<p class="cap">⚡ DOUBLE DOWN</p>':''}${it.k==='op'?(st.res.cc&&st.res.cc.includes(team)?'<p class="cap">COMPOUND ADJECTIVE BONUS +5</p>':'')+(st.res.best===team?'<p class="cap">★ BEST ANSWER +10</p>':''):'<p class="cap">ANSWER · '+L[st.res.c]+'. '+it.o[st.res.c]+'</p>'}`)}
+  if(it.k==='op')return pl(`<p class="cap">${it.act} <span class="pt" id="pt"></span></p><p class="pq">${esc(p)}</p><div class="pk" style="grid-template-columns:1fr">${it.o.map((t,i)=>`<button class="btn ${opi===i?'sel':''}" data-o="${i}" ${my>=0?'disabled':''}>${esc(t)}</button>`).join('')}</div><textarea id="rs" maxlength="140" placeholder="Because he is open-minded…" ${my>=0?'disabled':''}>${esc(rv)}</textarea><button class="btn" id="sd" ${my>=0?'disabled':''}>${my>=0?'SENT ✓':'SEND'}</button><p class="sub">Use a compound adjective for a +5 bonus<br>ใช้ compound adjective ในเหตุผลได้โบนัส</p>`);
+  pl(`<p class="cap">${it.act} <span class="pt" id="pt"></span></p><p class="pq">${p}</p><div class="pk" style="grid-template-columns:1fr">${it.o.map((t,i)=>`<button class="btn ${my===i?'sel':''}" data-a="${i}" ${my>=0?'disabled':''}>${L[i]}. ${t}</button>`).join('')}</div>${it.k==='mc'?`<button class="btn ${ddOn?'sel':''}" id="dd" ${(st.pw[team]&&my<0&&!ddOn)?'':'disabled'} style="font-size:14px">⚡ DOUBLE DOWN · ${ddOn?'ACTIVE':'×2 if right, −10 if wrong (once)'}</button>`:''}<p class="cap">${my>=0?'LOCKED IN ✓':'ONE ANSWER PER TEAM · เลือกทีละหนึ่งคำตอบ'}</p>`)};
+ app.addEventListener('input',e=>{if(e.target.id==='rs')rv=e.target.value});
+ app.addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o&&my<0){opi=+o.dataset.o;draw();return}if(e.target.id==='sd'&&my<0&&opi>=0&&rv.trim().length>2&&st.ph==='q'){my=opi;navigator.vibrate&&navigator.vibrate(40);send(T.up,{t:'op',team,i:opi,r:rv.trim()});draw();return}const p=e.target.closest('[data-p]'),a=e.target.closest('[data-a]'),w=e.target.closest('[data-w]');
+  if(p){team=+p.dataset.p;ls.set('cct'+g,team);send(T.up,{t:'join',team,id});draw()}
+  else if(a&&my<0&&st.ph==='q'){my=+a.dataset.a;navigator.vibrate&&navigator.vibrate(40);send(T.up,{t:'ans',team,i:my});draw()}
+  else if(w&&wv<0){wv=+w.dataset.w;send(T.up,{t:'wg',team,v:wv});draw()}
+  else if(e.target.id==='dd'&&!ddOn&&my<0){ddOn=true;send(T.up,{t:'pw',team});draw()}
+  else if(e.target.id==='bz'&&st.ph==='q'){navigator.vibrate&&navigator.vibrate(40);send(T.up,{t:'buzz',team,id});e.target.disabled=true}});
+ draw();
+}
+</script></body></html>
