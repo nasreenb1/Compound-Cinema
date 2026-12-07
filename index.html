@@ -97,7 +97,7 @@ VOTE('ACT 4 · MOVIES','“Heart-warming” is Noun + V3.','FALSE'),
 M('ACT 4 · MOVIES','Which is correct?',['a genetically-engineered spider','a genetically engineered spider','a genetic-engineered spider'],1),
 TALK('ACT 4 · MOVIES','Which movie is the most heart-warming? Give a reason.',MV,'I think ______ is the most heart-warming movie because ______.'),
 {k:'fin',act:'FINALE · BOX OFFICE',p:'Which sentence is correct?',o:['She is a long-haired girl.','She is a girl long-haired.','She is a long-hair girl.'],a:0}];
-const L3=q=>[q.pts,Math.round(q.pts*.8),Math.round(q.pts*.6)].join(' · ');
+const BP=(q,r)=>Math.max(q.pts,15)-5*r,L3=q=>[0,1,2].map(r=>BP(q,r)).join(' · ');
 const PL=q=>q.k==='sign'?(q.f==='vote'?'RED PEN OR STAND UP':'WRITE ON PAPER')+' · +'+q.pts+' EACH CORRECT TEAM':q.k==='fin'?'BET YOUR POINTS · RIGHT WIN · WRONG LOSE':`BUZZ · ${L3(q)} PTS`+(q.f==='talk'?' · +5 BONUS':'');
 /* ---------- sound ---------- */
 let ac,mg,rv;
@@ -137,7 +137,7 @@ const topics=c=>({up:'ccm/'+c+'/u',dn:'ccm/'+c+'/d'});
 const loadLib=()=>new Promise(res=>{if(window.mqtt)return res(true);let i=0;const t=()=>{if(i>=LIBS.length)return res(false);const s=document.createElement('script');s.src=LIBS[i++];s.onload=()=>res(true);s.onerror=t;document.head.appendChild(s)};t()});
 loadLib().then(()=>qs.has('g')?player():host());
 const bl=s=>String(s).replace(/_{3,}/g,'<span class="bl2"></span>');
-const HELP=`<div><h3>Host guide</h3><p><kbd>Enter</kbd>Correct · next</p><p><kbd>X</kbd>Wrong</p><p><kbd>X</kbd>+ <kbd>1-8</kbd>Deduct from that team</p><p><kbd>1-8</kbd>Add points (Shift = deduct)</p><p><kbd>Space</kbd>Show answer</p><p><kbd>[ ]</kbd>Points per press</p><p><kbd>P</kbd>Penalty for wrong</p><p><kbd>← →</kbd>Back · forward</p><p><kbd>1–0</kbd>Quick tests (slides)</p><p><kbd>G</kbd>Start game</p><p><kbd>Esc</kbd>Back to slides</p><p><kbd>Z</kbd>New class</p><p><kbd>M</kbd> <kbd>F</kbd>Sound · Fullscreen</p><p><kbd>Q W E R T Y</kbd>Buzz for a team</p></div>`;
+const HELP=`<div><h3>Host guide</h3><p><kbd>Enter</kbd>Correct · next</p><p><kbd>X</kbd>Wrong</p><p><kbd>X</kbd>+ <kbd>1-8</kbd>Deduct from that team</p><p><kbd>1-8</kbd>Add points (Shift = deduct)</p><p><kbd>Space</kbd>Show answer</p><p><kbd>[ ]</kbd>Points per press</p><p><kbd>← →</kbd>Back · forward</p><p><kbd>1–0</kbd>Quick tests (slides)</p><p><kbd>G</kbd>Start game</p><p><kbd>Esc</kbd>Back to slides</p><p><kbd>Z</kbd>New class</p><p><kbd>M</kbd> <kbd>F</kbd>Sound · Fullscreen</p><p><kbd>Q W E R T Y</kbd>Buzz for a team</p></div>`;
 
 function host(){
  const sv=ls.get('cc'),old=sv&&Date.now()-sv.t<8*36e5,code=old?sv.code:rid(8),T=topics(code),mem=Array.from({length:NM},()=>new Set());
@@ -160,18 +160,18 @@ function host(){
  const popQT=n=>{if(!QT[n]||S.ph!=='standby')return;S.md='qt';sfx.pop();begin(QT[n])};
  const startGame=()=>{S.md='game';if(S.gi<0||S.gi>=G.length){S.gi=0;S.ap=''}sfx.pop();show(G[S.gi])};
  const parade=()=>{fin=0;const iv=setInterval(()=>{fin++;if(fin>S.nt){clearInterval(iv);sfx.win();cf(260);setTimeout(()=>cf(200),700);S.done=1;pub()}else{sfx.drum();draw()}},2700)};
- const restore=()=>{const h=hist[S.gi];cur=G[S.gi];S.id++;ans=h.ans;ao=h.ao;wg=h.wg;S.ph=h.ph==='count'?'q':h.ph;S.res=h.res;S.msg=h.msg;S.order=h.order;S.turn=h.turn;S.n=h.n;dl=0;pub()};
+ const restore=()=>{const h=hist[S.gi];cur=G[S.gi];S.id++;ans=h.ans;ao=h.ao;wg=h.wg;S.ph=h.ph==='count'?'q':h.ph;S.res=h.res;S.msg=h.msg;S.order=h.order;S.turn=h.turn;S.n=h.n;dl=0;prr=null;pub()};
  const next=()=>{if(S.md==='qt'){S.ph='standby';cur=null;pub();return}if(S.gi+1>=G.length){S.gi=G.length;S.ph='final';cur=null;S.done=0;pub();parade();return}S.gi++;sfx.nav();hist[S.gi]?restore():show(G[S.gi])};
- const back=()=>{if(S.md!=='game'||S.gi<=0||!['q','rev','wager'].includes(S.ph))return;S.gi--;sfx.nav();restore()};
+ const back=()=>{if(S.md!=='game'||S.gi<=0||!hist[S.gi-1]||!(['q','rev','wager'].includes(S.ph)||(S.ph==='final'&&S.done)))return;S.gi--;sfx.nav();restore()};
  const settle=()=>{const g=Array(S.nt).fill(0);prr=ranks(S.sc);const ok=Object.entries(ans).filter(([t,a])=>a.i===cur.a).map(x=>+x[0]);
-  for(let t=0;t<S.nt;t++){const v=Math.min(wg[t]||0,Math.max(20,S.sc[t]));g[t]=ok.includes(t)?v:-v;S.sc[t]=Math.max(0,S.sc[t]+g[t])}
-  S.res={g,c:cur.a};S.ph='rev';if(g.some(v=>v>0)){sfx.ding();cf(160);flash('g')}else{sfx.bad();flash('b')}pub()};
+  const w=[...Array(S.nt).keys()].map(t=>(ok.includes(t)?'✓ +':'✕ −')+Math.min(wg[t]||0,Math.max(20,S.sc[t])));
+  S.res={g,c:cur.a,w};S.ph='rev';if(ok.length){sfx.ding();cf(160);flash('g')}else{sfx.bad();flash('b')}pub()};
  const reveal=()=>{S.ph='drum';pub();sfx.drum();setTimeout(settle,1900)};
  const ansText=()=>cur.f==='opt'?'ANSWER · '+L[cur.a]+'. '+cur.o[cur.a]:cur.w?'ANSWER · '+cur.w:'';
  const showAns=()=>{if(S.ph!=='q'||!cur)return;if(cur.k==='fin')return reveal();S.msg=ansText();S.ph='rev';S.turn=-1;sfx.nav();pub()};
  const judge=ok=>{if(S.ph!=='q'||!cur||cur.k!=='buzz')return;const t=S.order[S.turn];if(t==null){showAns();return}
-  if(ok){prr=ranks(S.sc);const x=Math.round(cur.pts*[1,.8,.6][S.turn]);S.sc[t]+=x;S.res.g[t]+=x;S.msg=ansText();S.ph='rev';sfx.ding();cf(110);flash('g')}
-  else{xf();sfx.bad();flash('b');if(S.pen){const nv=Math.max(0,S.sc[t]-S.pen);S.res.g[t]+=nv-S.sc[t];S.sc[t]=nv}S.turn++;if(S.turn>=Math.min(3,S.order.length)){S.msg=ansText();S.ph='rev';S.turn=-1}}pub()};
+  if(ok){prr=ranks(S.sc);S.msg=ansText();S.ph='rev';sfx.ding();cf(110);flash('g')}
+  else{xf();sfx.bad();flash('b');S.turn++;if(S.turn>=Math.min(3,S.order.length)){S.msg=ansText();S.ph='rev';S.turn=-1}}pub()};
  const count=()=>{if(S.ph!=='q'||!cur||cur.k!=='sign')return;S.ph='count';S.cn=3;sfx.tick();pub();civ=setInterval(()=>{S.cn--;if(S.cn<=0){clearInterval(civ);S.ph='rev';S.msg=ansText();sfx.fan()}else sfx.tick();pub()},1000)};
  const adj=(t,d)=>{if(!(t>=0&&t<S.nt)||['lobby','resume','intro','drum','final','count'].includes(S.ph))return;const nv=Math.max(0,S.sc[t]+d);if(S.res&&S.res.g)S.res.g[t]+=nv-S.sc[t];S.sc[t]=nv;d>0?(sfx.coin(),flash('g')):(sfx.nav(),flash('b'));pub()};
  const enter=()=>{const p=S.ph;if(p==='resume'||p==='lobby'){S.ph='standby';pub();return}if(p==='rev')return next();if(p==='wager'){S.ph='q';dl=Date.now()+3e4;pub();return}if(p!=='q'||!cur)return;
@@ -181,7 +181,7 @@ function host(){
   return`<div class="tm ${on(i)?'on':''} ${ld?'lead':''}" data-tm="${i}"><span class="cap">${ld?'👑 ':''}TEAM ${i+1}</span><b data-v="${S.sc[i]}">${S.sc[i]}</b><small>${mem[i].size?mem[i].size+' JOINED':'NO PLAYERS'}</small>${g?`<u class="${g>0?'g':'b'}">${g>0?'+':''}${g}</u>`:''}${a?`<u class="${a>0?'g':'b'}" style="top:auto;bottom:.4vh">${a>0?'▲':'▼'}${Math.abs(a)}</u>`:''}</div>`}).join('')};
  const joinUrl=()=>location.href.split('#')[0].split('?')[0]+'?g='+code+(qs.get('broker')?'&broker='+encodeURIComponent(qs.get('broker')):'');
  const top=r=>`<header><div class="ring"></div><span class="cap">COMPOUND CINEMA</span><span class="keys"></span>${r||''}<button class="hb" data-hp>?</button><i id="net" class="${net?'ok':net===false?'bad':''}"></i></header>`;
- const chips=()=>`<span class="chip">+${S.step} / PRESS</span><span class="chip">WRONG ${S.pen?'−'+S.pen:'FREE'}</span>`;
+ const chips=()=>`<span class="chip">+${S.step} / PRESS</span>`;
  const T6=()=>`<div class="teams" style="--n:${S.nt}">${teams()}</div>`;
  function draw(){
   const p=S.ph,nw=S.id!==lastId;
@@ -193,7 +193,7 @@ function host(){
   if(p==='standby'){app.innerHTML=top(chips())+`<div class="big">Lights, camera… learn!<br><span class="cap" style="font-size:clamp(12px,1.4vw,20px)">1–0 QUICK TEST · G START GAME · ? HELP</span></div>${T6()}`;tween();return}
   const q=cur,rev=p==='rev',dr=p==='drum',st=nw?'stg':'';let mid='';
   const queue=`<div class="queue"><span class="cap">FASTEST 3</span>${S.order.slice(0,3).map((t,k)=>`<span class="ch ${k===S.turn?'on':''}">${MED[k]} TEAM ${t+1}</span>`).join('')||'<span class="cap" style="opacity:.5">WAITING FOR BUZZES…</span>'}</div>`,a2=rev&&S.msg?`<p class="cl" style="color:var(--g);text-align:center">${S.msg}</p>`:'';
-  if(q.k==='fin'&&p!=='wager')mid=`<div class="opts ${st}">${q.o.map((t,i)=>`<div class="o ${rev?i===q.a?'ok':'no':''}"><i>${L[i]}</i>${t}</div>`).join('')}</div><p class="cap" style="text-align:center;margin-bottom:1vh">${dr?'AND THE ANSWER IS…':Object.keys(ans).length+' / '+S.nt+' ANSWERED'+(up?' · TIME’S UP':'')}</p>`;
+  if(q.k==='fin'&&p!=='wager')mid=`<div class="opts ${st}">${q.o.map((t,i)=>`<div class="o ${rev?i===q.a?'ok':'no':''}"><i>${L[i]}</i>${t}</div>`).join('')}</div><p class="cap" style="text-align:center;margin-bottom:1vh">${dr?'AND THE ANSWER IS…':Object.keys(ans).length+' / '+S.nt+' ANSWERED'+(up?' · TIME’S UP':'')}</p>${rev&&S.res&&S.res.w?`<div class="queue">${S.res.w.map((v,i)=>`<span class="ch">TEAM ${i+1} ${v}</span>`).join('')}</div>`:''}`;
   else if(q.k==='fin')mid=`<div class="big">Place your wager on your phone.<br><span class="cap" style="font-size:clamp(12px,1.4vw,20px)">${Object.keys(wg).length} / ${S.nt} WAGERS IN</span></div>`;
   else if(q.k==='sign'&&p==='count')mid=`<div class="big" style="font-size:clamp(100px,30vh,320px)">${S.cn}</div>`;
   else if(q.f==='vote')mid=`<div class="vt ${st}"><div class="${rev?q.w==='TRUE'?'ok2':'no2':''}">🖍️ RED PEN<span>TRUE</span></div><div class="${rev?q.w==='FALSE'?'ok2':'no2':''}">🧍 STAND UP<span>FALSE</span></div></div>${rev?'':'<p class="bn">PRESS ENTER TO COUNT DOWN 3 · 2 · 1</p>'}`;
@@ -206,15 +206,16 @@ function host(){
   app.innerHTML=top(chips()+`<span class="chip">${S.md==='qt'?'QUICK TEST':'SCENE '+(S.gi+1)+' / '+G.length}</span>`)+`<div class="card ${nw?'pop':''}">${body}</div>${mid}${T6()}`;lastId=S.id;tween()}
  setInterval(()=>{const b=$('tb');if(!b||S.ph!=='q'||!dl)return;const tl=dl-Date.now();b.style.width=Math.max(0,tl/3e4*100)+'%';const s=Math.ceil(tl/1000);if(s<=5&&s>0&&s!==tk){tk=s;sfx.tick()}if(tl<=0&&!up){up=true;sfx.bad();draw()}},150);
  const keys='qwertyui',reset=()=>{if(confirm('Start a NEW class? Scores and teams will be cleared.')){ls.del('cc');location.reload()}},help=()=>{const h=$('help');if(h)return h.remove();const d=document.createElement('div');d.id='help';d.innerHTML=HELP;d.onclick=()=>d.remove();document.body.appendChild(d)};
+ addEventListener('blur',()=>{xd=false;xu=false});
  addEventListener('keyup',e=>{if(e.key.toLowerCase()==='x'&&xd){xd=false;if(!xu)judge(false);xu=false}});
- addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.metaKey||e.ctrlKey||e.altKey||['intro','drum','count'].includes(S.ph))return;const dg=/^Digit([0-9])$/.exec(e.code);
+ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.repeat){if(k===' '||k==='enter')e.preventDefault();return}if(e.metaKey||e.ctrlKey||e.altKey||['intro','drum','count'].includes(S.ph))return;const dg=/^Digit([0-9])$/.exec(e.code);
   if(k==='?'||k==='/'){help();return}if(k==='escape'&&$('help')){$('help').remove();return}
   if(k==='x'){e.preventDefault();if(!xd){xd=true;xu=false}return}
   if(xd&&dg&&dg[1]!=='0'){xu=true;adj(+dg[1]-1,-S.step);return}
   if(k==='f')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();else if(k==='m')snd=!snd;
   else if(k==='z'&&S.ph!=='lobby')reset();else if((S.ph==='resume'||S.ph==='final')&&k==='n')reset();
   else if(S.ph==='lobby'&&(k==='+'||k==='='||k==='-'||k==='_')){S.nt=Math.max(2,Math.min(NM,S.nt+(k==='+'||k==='='?1:-1)));pub()}
-  else if(k==='p'){S.pen=S.pen?(S.pen===5?10:0):5;pub()}else if(k==='['||k===']'){const i=STEPS.indexOf(S.step);S.step=STEPS[Math.max(0,Math.min(3,i+(k===']'?1:-1)))];pub()}
+  else if(k==='['||k===']'){const i=STEPS.indexOf(S.step);S.step=STEPS[Math.max(0,Math.min(3,i+(k===']'?1:-1)))];pub()}
   else if(k==='enter'){e.preventDefault();enter()}else if(k===' '){e.preventDefault();cur&&S.ph==='q'?(cur.k==='sign'?count():showAns()):enter()}
   else if(k==='escape'&&S.md==='qt'&&!['lobby','final','resume'].includes(S.ph)){S.ph='standby';cur=null;pub()}
   else if(k==='arrowleft')back();else if(k==='arrowright'&&S.md==='game'&&['rev','q','wager'].includes(S.ph)&&S.gi+1<G.length&&hist[S.gi+1])next();
@@ -246,14 +247,14 @@ function player(){
   if(it.k==='sign')return pl(`<p class="cap">${it.act}</p><p class="pq">${p}</p>${pb}<h1>${st.ph==='count'?'GET READY…':rev?'SHOW NOW!<br>ชูเลย!':it.f==='vote'?'🖍️ RED PEN = TRUE<br>🧍 STAND UP = FALSE':'✍️ WRITE ON PAPER<br>เขียนลงกระดาษ'}</h1>${rev&&gain?`<div class="res g">+${gain}</div>`:''}`);
   if(it.k==='buzz'){const r=st.order.indexOf(team),top3=r>=0&&r<3;return pl(`<p class="cap">${it.act}</p><p class="pq">${it.f==='talk'?bl(it.fr):(it.cl||[]).join('<br>')||p}</p>${pb}<button class="bz ${top3&&st.turn===r?'turn':''} ${top3?'top':''}" id="bz" ${rev?'disabled':''}>${rev?(gain?'+'+gain:'DONE'):top3?MED[r]+'<br><span style="font-size:.5em">'+ORD[r]+'</span>':'BUZZ!'}</button><p class="cap">${rev?(gain<0?gain+' PTS':''):top3?(st.turn===r?'YOUR TURN · ตอบเลย!':'TOP 3 · รอคิว'):'TAP FAST · กดรัว ๆ!'}</p>`)}
   if(it.k==='fin'&&it.w){const mx=Math.max(20,st.sc[team]||0),vs=[0,.25,.5,1].map(f=>Math.round(mx*f/5)*5);return pl(`<p class="cap">${it.act}</p><h1>Place your wager</h1><p class="sub">Right = win it · Wrong = lose it<br>ถูกได้เพิ่ม ผิดเสียเท่าที่วาง</p><div class="pk">${vs.map(v=>`<button class="btn ${wv===v?'sel':''}" data-w="${v}" ${wv>=0?'disabled':''}>${v}</button>`).join('')}</div><p class="cap">${wv>=0?'LOCKED ✓':''}</p>`)}
-  if(rev)return pl(`<p class="cap">${it.act}</p><p class="pq">${p}</p><div class="res ${gain>0?'g':'b'}">${gain>0?'+'+gain:gain<0?gain:'✕'}</div><p class="cap">ANSWER · ${L[st.res.c]}. ${it.o[st.res.c]}</p>`);
+  if(rev)return pl(`<p class="cap">${it.act}</p><p class="pq">${p}</p><div class="res ${gain>0?'g':'b'}">${gain>0?'+'+gain:gain<0?gain:my===st.res.c?'✓':'✕'}</div><p class="cap">ANSWER · ${L[st.res.c]}. ${it.o[st.res.c]}</p>`);
   pl(`<p class="cap">${it.act} <span id="pt"></span></p><p class="pq">${p}</p>${pb}<div class="pk" style="grid-template-columns:1fr">${it.o.map((t,i)=>`<button class="btn ${my===i?'sel':''}" data-a="${i}" ${my>=0?'disabled':''}>${L[i]}. ${t}</button>`).join('')}</div><p class="cap">${my>=0?'LOCKED ✓':'ONE ANSWER PER TEAM'}</p>`)};
  setInterval(()=>{const e=$('pt');if(e)e.textContent='⏱ '+Math.max(0,Math.ceil((end-Date.now())/1000))},400);
  app.addEventListener('click',e=>{const p=e.target.closest('[data-p]'),a=e.target.closest('[data-a]'),w=e.target.closest('[data-w]');
   if(p){team=+p.dataset.p;ls.set('cct'+g,team);join();draw()}
   else if(a&&my<0&&st.ph==='q'){my=+a.dataset.a;ls.set('ccm'+g,{id:mid,my});navigator.vibrate&&navigator.vibrate(40);NET.pub(T.up,{t:'ans',team,i:my});draw()}
   else if(w&&wv<0){wv=+w.dataset.w;NET.pub(T.up,{t:'wg',team,v:wv});draw()}
-  else if(e.target.closest('#bz')&&st.ph==='q'){navigator.vibrate&&navigator.vibrate(30);const r=st.order.indexOf(team);if(r<0&&bs<4){bs++;NET.pub(T.up,{t:'buzz',team,id})}}});
+  else if(e.target.closest('#bz')&&st.ph==='q'){navigator.vibrate&&navigator.vibrate(30);const r=st.order.indexOf(team);if(r<0&&Date.now()-bs>300){bs=Date.now();NET.pub(T.up,{t:'buzz',team,id})}}});
  draw();
 }
 </script></body></html>
